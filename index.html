@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>.secsc</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: black;
+  color: white;
+  font-family: monospace;
+  overflow: hidden;
+}
+
+/* SUBTLE VIGNETTE (less glow) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 50%, rgba(0,0,0,0.7));
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ENTER */
+#enter {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 6;
+}
+
+#enter span {
+  opacity: 0.65;
+  font-size: 1.2rem;
+  transition: 0.3s;
+  animation: pulseEnter 1.5s infinite;
+}
+
+#enter:hover span {
+  opacity: 1;
+}
+
+@keyframes pulseEnter {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* MAIN CARD */
+#main {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+#card {
+  padding: 28px 32px;
+  border-radius: 12px;
+  background: rgba(0,0,0,0.45);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 0 20px rgba(255,255,255,0.03),
+    inset 0 0 20px rgba(255,255,255,0.01);
+  text-align: center;
+  animation: cardPulse 4s infinite;
+}
+
+@keyframes cardPulse {
+  0%,100% { transform: scale(1); opacity: 0.95; }
+  50% { transform: scale(1.02); opacity: 1; }
+}
+
+/* NAME */
+#name {
+  margin-bottom: 10px;
+  opacity: 0.8;
+  letter-spacing: 1px;
+}
+
+/* ASCII */
+pre {
+  font-size: 11px;
+  line-height: 11px;
+  margin: 12px 0 16px;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: fadeUp 1s forwards 1.5s;
+}
+
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* LINKS */
+.links a {
+  display: block;
+  text-decoration: none;
+  color: white;
+  opacity: 0.55;
+  margin: 4px 0;
+  transition: 0.3s;
+  transform: translateY(6px);
+  animation: fadeUp 0.6s forwards;
+}
+
+.links a:nth-child(1) { animation-delay: 2s; }
+.links a:nth-child(2) { animation-delay: 2.2s; }
+.links a:nth-child(3) { animation-delay: 2.4s; }
+
+.links a:hover {
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+/* PARTICLES */
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+/* CURSOR GLOW */
+#cursor {
+  position: fixed;
+  width: 140px;
+  height: 140px;
+  background: radial-gradient(circle, rgba(255,255,255,0.04), transparent 60%);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  transition: width 0.3s, height 0.3s;
+}
+
+/* MUSIC PLAYLIST PANEL */
+#playlist {
+  position: fixed;
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.45);
+  padding: 10px 12px;
+  border-radius: 8px;
+  backdrop-filter: blur(8px);
+  z-index: 7;
+}
+#trackName {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  text-align: center;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+#playPause {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.08);
+  border: none;
+  color: white;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#playPause:hover {
+  background: rgba(255,255,255,0.18);
+}
+
+#volume {
+  flex: 1;
+  appearance: none;
+  height: 4px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 2px;
+  outline: none;
+}
+
+#volume::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  background: white;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+#trackButtons button {
+  font-size: 0.75rem;
+}
+#playlist h3 {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  opacity: 0.8;
+  text-align: center;
+}
+
+#playlist button {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  padding: 4px 6px;
+  background: rgba(255,255,255,0.05);
+  border: none;
+  color: white;
+  cursor: pointer;
+  border-radius: 4px;
+  text-align: left;
+  transition: 0.2s;
+}
+
+#playlist button:hover {
+  background: rgba(255,255,255,0.12);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+<div id="cursor"></div>
+
+<div id="enter">
+  <span>click</span>
+</div>
+
+<div id="main">
+  <div id="card">
+    <div id="name"></div>
+
+<pre>
+ _._     _,-'""`-._
+(,-.`._,'(       |\`-/|
+    `-.-' \ )-`( , o o)
+          `-    \`_`"'-"
+</pre>
+
+    <div class="links">
+      <a href="https://instagram.com/lilsecsc" target="_blank">instagram</a>
+      <a href="https://tiktok.com/@.secsc" target="_blank">tiktok</a>
+      <a href="https://www.roblox.com/users/553988029/profile" target="_blank">roblox</a>
+    </div>
+  </div>
+</div>
+
+<!-- AUDIO -->
+<audio id="music" loop></audio>
+
+<!-- PLAYLIST -->
+<div id="playlist">
+  <h3>Now Playing</h3>
+
+  <div id="trackName">nothing playing</div>
+
+  <div id="controls">
+    <button id="playPause">▶</button>
+    <input id="volume" type="range" min="0" max="1" step="0.01" value="0.5">
+  </div>
+
+  <div id="trackButtons">
+    <button data-src="track1.mp3">Track 1</button>
+    <button data-src="track2.mp3">Track 2</button>
+    <button data-src="track3.mp3">Track 3</button>
+  </div>
+</div>
+
+<script>
+/* ENTER */
+enter.onclick = () => {
+  enter.style.display = "none";
+  main.style.display = "flex";
+  typeName();
+};
+
+/* TYPE EFFECT */
+const text = ".secsc";
+let i = 0;
+function typeName() {
+  if (i < text.length) {
+    name.innerHTML += text[i++];
+    setTimeout(typeName, 120);
+  }
+}
+
+/* PARTICLES */
+const canvas = particles;
+const ctx = canvas.getContext("2d");
+function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+resize();
+addEventListener("resize", resize);
+
+let dots = Array.from({length: 70}, () => ({
+  x: Math.random()*canvas.width,
+  y: Math.random()*canvas.height,
+  vx:(Math.random()-0.5)*0.15,
+  vy:(Math.random()-0.5)*0.15,
+  a: Math.random()*0.5 + 0.3
+}));
+
+let mouse = {x: innerWidth/2, y: innerHeight/2};
+addEventListener("mousemove", e => { mouse.x=e.clientX; mouse.y=e.clientY; cursor.style.left=e.clientX+"px"; cursor.style.top=e.clientY+"px"; });
+
+function animate() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  dots.forEach(d=>{
+    d.x += d.vx;
+    d.y += d.vy;
+    if(d.x<0||d.x>canvas.width) d.vx*=-1;
+    if(d.y<0||d.y>canvas.height) d.vy*=-1;
+    let dx=d.x-mouse.x, dy=d.y-mouse.y, dist=Math.sqrt(dx*dx+dy*dy);
+    if(dist<100){d.x+=dx/dist; d.y+=dy/dist;}
+    ctx.fillStyle = `rgba(255,255,255,${d.a})`;
+    ctx.fillRect(d.x,d.y,1,1);
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* MUSIC SYSTEM */
+const music = document.getElementById('music');
+const playPause = document.getElementById('playPause');
+const volume = document.getElementById('volume');
+const trackName = document.getElementById('trackName');
+
+music.volume = 0.5;
+
+/* TRACK SELECT */
+document.querySelectorAll('#trackButtons button').forEach(btn=>{
+  btn.onclick = () => {
+    music.src = btn.dataset.src;
+    music.play();
+
+    trackName.textContent = btn.textContent;
+    playPause.textContent = "⏸";
+  };
+});
+
+/* PLAY / PAUSE */
+playPause.onclick = () => {
+  if (music.paused) {
+    music.play();
+    playPause.textContent = "⏸";
+  } else {
+    music.pause();
+    playPause.textContent = "▶";
+  }
+};
+
+/* VOLUME */
+volume.oninput = () => {
+  music.volume = volume.value;
+};</script>
+
+</body>
+</html>
